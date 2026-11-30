@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#8C3B3B">
+    <title>Las Plumas de Eva</title>
+    
+    <!-- Icono incrustado en SVG (Plumín) para la pantalla de inicio -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%238C3B3B'/><path d='M50 18 L72 55 L60 82 L40 82 L28 55 Z' fill='%23FAF8F5'/><circle cx='50' cy='52' r='5' fill='%238C3B3B'/><line x1='50' y1='18' x2='50' y2='47' stroke='%238C3B3B' stroke-width='3'/></svg>">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%238C3B3B'/><path d='M50 18 L72 55 L60 82 L40 82 L28 55 Z' fill='%23FAF8F5'/><circle cx='50' cy='52' r='5' fill='%238C3B3B'/><line x1='50' y1='18' x2='50' y2='47' stroke='%238C3B3B' stroke-width='3'/></svg>">
+
+    <style>
+        :root {
+            --bg-paper: #FAF8F5;
+            --card-bg: #FFFFFF;
+            --ink-primary: #1E242B;
+            --ink-secondary: #5C6672;
+            --accent: #8C3B3B;
+            --accent-blue: #2B5B84;
+            --accent-gold: #A67C52;
+            --border: #E5E0D8;
+        }
+        * { box-sizing: border-box; font-family: 'Georgia', serif; -webkit-tap-highlight-color: transparent; }
+        body {
+            background-color: var(--bg-paper);
+            color: var(--ink-primary);
+            margin: 0 auto;
+            padding: 16px;
+            max-width: 600px;
+            padding-bottom: 50px;
+        }
+        header {
+            text-align: center;
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 12px;
+            margin-bottom: 16px;
+        }
+        h1 { margin: 0; font-size: 1.65rem; color: var(--accent); letter-spacing: 0.5px; }
+        p.subtitle { margin: 4px 0 0; font-size: 0.85rem; color: var(--ink-secondary); font-style: italic; }
+        
+        .stats-bar {
+            display: flex; justify-content: space-around;
+            background: var(--card-bg); border: 1px solid var(--border);
+            border-radius: 8px; padding: 10px; margin-bottom: 16px;
+            font-family: system-ui, sans-serif; font-size: 0.8rem; text-align: center;
+        }
+        .stats-bar strong { display: block; font-size: 1.1rem; color: var(--accent); }
+
+        .tabs { display: flex; gap: 6px; margin-bottom: 16px; }
+        .tab {
+            flex: 1; padding: 10px 4px; text-align: center;
+            background: var(--card-bg); border: 1px solid var(--border);
+            border-radius: 8px; cursor: pointer; font-weight: bold;
+            font-family: system-ui, sans-serif; font-size: 0.82rem;
+            transition: all 0.2s;
+        }
+        .tab.active { background: var(--accent); color: white; border-color: var(--accent); }
+
+        .search-box {
+            width: 100%; padding: 10px 14px; margin-bottom: 14px;
+            border: 1px solid var(--border); border-radius: 20px;
+            font-family: system-ui, sans-serif; font-size: 0.9rem;
+            background: var(--card-bg);
+        }
+        .form-card {
+            background: var(--card-bg); padding: 15px; border-radius: 10px;
+            border: 1px solid var(--border); margin-bottom: 18px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.03);
+        }
+        .form-title { font-family: system-ui, sans-serif; font-weight: bold; font-size: 0.9rem; margin-bottom: 8px; color: var(--ink-secondary); }
+        input, select, textarea {
+            width: 100%; padding: 10px; margin: 5px 0 10px;
+            border: 1px solid var(--border); border-radius: 6px;
+            font-family: system-ui, sans-serif; font-size: 0.92rem;
+            background: #FAFAFA;
+        }
+        textarea { resize: vertical; min-height: 60px; }
+        .file-label {
+            display: block; padding: 10px; margin: 5px 0 12px;
+            border: 1px dashed var(--accent); border-radius: 6px;
+            text-align: center; font-family: system-ui, sans-serif;
+            font-size: 0.85rem; color: var(--accent); cursor: pointer;
+            background: #FDF9F9;
+        }
+        button {
+            width: 100%; padding: 12px; background: var(--ink-primary);
+            color: white; border: none; border-radius: 6px;
+            font-family: system-ui, sans-serif; font-weight: bold; cursor: pointer;
+            font-size: 0.92rem;
+        }
+        button.secondary { background: var(--ink-secondary); margin-top: 8px; font-size: 0.82rem; padding: 9px; }
+        
+        .item-card {
+            background: var(--card-bg); padding: 14px; border-radius: 10px;
+            border-left: 4px solid var(--accent); margin-bottom: 12px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.04);
+            display: flex; gap: 12px; align-items: flex-start;
+        }
+        .item-thumb {
+            width: 68px; height: 68px; border-radius: 6px;
+            object-fit: cover; border: 1px solid var(--border);
+            flex-shrink: 0; cursor: pointer; background: #F0ECE6;
+        }
+        .item-info { flex: 1; min-width: 0; }
+        .item-info h3 { margin: 0 0 4px; font-size: 1.05rem; word-wrap: break-word; }
+        .item-meta { font-family: system-ui, sans-serif; font-size: 0.82rem; color: var(--ink-secondary); line-height: 1.35; }
+        .item-location {
+            font-family: system-ui, sans-serif; font-size: 0.78rem; color: #4A3B32;
+            background: #F4EFEA; display: inline-block; padding: 2px 7px;
+            border-radius: 4px; margin-top: 4px; font-weight: 500;
+        }
+        .item-notes {
+            font-family: system-ui, sans-serif; font-size: 0.8rem; color: var(--ink-primary);
+            background: #FAF8F5; border-left: 2px solid var(--border);
+            padding: 5px 8px; margin-top: 6px; border-radius: 0 4px 4px 0;
+            white-space: pre-wrap;
+        }
+        .badge {
+            display: inline-block; padding: 3px 8px; border-radius: 12px;
+            font-size: 0.75rem; font-family: system-ui, sans-serif; font-weight: bold;
+            background: #F0ECE6; color: var(--ink-primary); margin-top: 6px;
+        }
+        .badge.inked { background: #E6F4EA; color: #137333; }
+        
+        .actions { display: flex; flex-direction: column; gap: 5px; flex-shrink: 0; }
+        .btn-small { padding: 6px 10px; font-size: 0.76rem; width: 100%; text-align: center; }
+        .btn-edit { background: var(--accent-blue); }
+        .btn-del { background: #D93025; }
+        .btn-move { background: var(--accent-gold); }
+
+        /* Modales */
+        .modal-overlay {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.75); z-index: 1000;
+            justify-content: center; align-items: center; padding: 16px;
+        }
+        #photo-modal img { max-width: 100%; max-height: 90%; border-radius: 8px; }
+        
+        .edit-box {
+            background: var(--card-bg); width: 100%; max-width: 480px;
+            border-radius: 12px; padding: 18px; max-height: 90vh; overflow-y: auto;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+        .edit-box h2 { margin: 0 0 12px; font-size: 1.2rem; color: var(--accent); }
+        .edit-box label { font-family: system-ui, sans-serif; font-size: 0.8rem; font-weight: bold; color: var(--ink-secondary); display: block; margin-top: 6px; }
+        .edit-actions { display: flex; gap: 8px; margin-top: 14px; }
+
+        .backup-zone { margin-top: 30px; padding-top: 15px; border-top: 1px dashed var(--border); text-align: center; }
+        .backup-status { font-family: system-ui, sans-serif; font-size: 0.78rem; color: #137333; margin-bottom: 8px; }
+        .dedication { font-size: 0.82rem; color: var(--accent); margin-top: 15px; font-style: italic; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>✒️ Las Plumas de Eva</h1>
+    <p class="subtitle">Bitácora personal de plumas y tintas</p>
+</header>
+
+<div class="stats-bar">
+    <div><strong id="stat-plumas">0</strong>Plumas</div>
+    <div><strong id="stat-entintadas">0</strong>Entintadas</div>
+    <div><strong id="stat-tintas">0</strong>Tintas</div>
+</div>
+
+<div class="tabs">
+    <div class="tab active" onclick="switchTab('plumas', this)">Mis Plumas</div>
+    <div class="tab" onclick="switchTab('tintas', this)">Tintoteca</div>
+    <div class="tab" onclick="switchTab('deseos', this)">Deseos ✨</div>
+</div>
+
+<input type="text" id="buscador" class="search-box" placeholder="🔍 Buscar por marca, modelo, ubicación, notas..." onkeyup="render()">
+
+<!-- SECCIÓN PLUMAS -->
+<div id="sec-plumas">
+    <details class="form-card">
+        <summary class="form-title" style="cursor:pointer;">+ Añadir nueva pluma</summary>
+        <div style="margin-top:10px;">
+            <input type="text" id="p-marca" placeholder="Marca (ej. Pelikan, Pilot, Sailor)">
+            <input type="text" id="p-modelo" placeholder="Modelo (ej. Souverän M400, Custom 823)">
+            <select id="p-plumin">
+                <option value="EF (Extra Fino)">Plumín EF (Extra Fino)</option>
+                <option value="F (Fino)">Plumín F (Fino)</option>
+                <option value="MF (Medio-Fino)">Plumín MF (Medio-Fino)</option>
+                <option value="M (Medio)" selected>Plumín M (Medio)</option>
+                <option value="B (Grueso)">Plumín B (Grueso)</option>
+                <option value="Stub / Itálico">Plumín Stub / Itálico</option>
+                <option value="Flex">Plumín Flexible</option>
+            </select>
+            <select id="p-carga">
+                <option value="Cartucho / Convertidor">Sistema: Cartucho / Convertidor</option>
+                <option value="Émbolo integrado">Sistema: Émbolo integrado (Piston)</option>
+                <option value="Vacío (Vacuum)">Sistema: Vacío (Vacuum)</option>
+                <option value="Cuentagotas (Eyedropper)">Sistema: Cuentagotas</option>
+            </select>
+            <input type="text" id="p-ubicacion" placeholder="📍 Dónde está guardada (ej. Estuche piel 1, Caja madera, Escritorio)">
+            <input type="text" id="p-tinta" placeholder="Tinta actual (vacío si está limpia)">
+            <textarea id="p-notas" placeholder="Notas libres (ej. fecha de compra, regalo, sensaciones al escribir...)"></textarea>
+            <label class="file-label">
+                📷 Añadir foto de la pluma (opcional)
+                <input type="file" id="p-foto" accept="image/*" style="display:none" onchange="previewLabel(this, 'p-foto-txt')">
+                <span id="p-foto-txt" style="display:block; font-size:0.75rem; color:#5C6672;"></span>
+            </label>
+            <button onclick="addPluma()">Guardar en Colección</button>
+        </div>
+    </details>
+    <div id="lista-plumas"></div>
+</div>
+
+<!-- SECCIÓN TINTAS -->
+<div id="sec-tintas" style="display:none;">
+    <details class="form-card">
+        <summary class="form-title" style="cursor:pointer;">+ Añadir nueva tinta</summary>
+        <div style="margin-top:10px;">
+            <input type="text" id="t-marca" placeholder="Marca (ej. Diamine, Iroshizuku, Jacques Herbin)">
+            <input type="text" id="t-nombre" placeholder="Nombre del color (ej. Oxblood, Kon-peki)">
+            <input type="text" id="t-ubicacion" placeholder="📍 Dónde está guardada (ej. Cajón tinteros, Caja muestras)">
+            <textarea id="t-notas" placeholder="Propiedades y notas (ej. Sombreado alto, brillo dorado, resistente)"></textarea>
+            <label class="file-label">
+                🎨 Foto de prueba de escritura / Swatch (opcional)
+                <input type="file" id="t-foto" accept="image/*" style="display:none" onchange="previewLabel(this, 't-foto-txt')">
+                <span id="t-foto-txt" style="display:block; font-size:0.75rem; color:#5C6672;"></span>
+            </label>
+            <button onclick="addTinta()">Guardar Tinta</button>
+        </div>
+    </details>
+    <div id="lista-tintas"></div>
+</div>
+
+<!-- SECCIÓN LISTA DE DESEOS -->
+<div id="sec-deseos" style="display:none;">
+    <div class="form-card">
+        <div class="form-title">Próximos objetivos y caprichos</div>
+        <input type="text" id="d-item" placeholder="Pluma o tinta deseada (ej. Lamy 2000 F)">
+        <textarea id="d-notas" placeholder="Detalles, edición especial, tienda o motivo"></textarea>
+        <button onclick="addDeseo()" style="background: var(--accent-gold);">Añadir a Lista de Deseos</button>
+    </div>
+    <div id="lista-deseos"></div>
+</div>
+
+<!-- COPIA DE SEGURIDAD -->
+<div class="backup-zone">
+    <div id="auto-backup-msg" class="backup-status"></div>
+    <p class="item-meta">Almacenamiento privado en este dispositivo con copia automática al entrar.</p>
+    <button class="secondary" onclick="exportarDatos(false)">⬇️ Descargar Copia Manual (.json)</button>
+    <input type="file" id="import-file" accept=".json" style="display:none" onchange="importarDatos(event)">
+    <button class="secondary" onclick="document.getElementById('import-file').click()">⬆️ Restaurar Copia desde Archivo</button>
+    <button class="secondary" style="background:#5C6672;" onclick="restaurarRespaldoInterno()">🔄 Recuperar Último Respaldo Interno</button>
+    <p class="dedication">Para mi princesa.</p>
+</div>
+
+<!-- MODAL FOTO AMPLIADA -->
+<div id="photo-modal" class="modal-overlay" onclick="this.style.display='none'">
+    <img id="modal-img" src="">
+</div>
+
+<!-- MODAL EDITAR PLUMA -->
+<div id="edit-pluma-modal" class="modal-overlay">
+    <div class="edit-box">
+        <h2>✏️ Editar Pluma</h2>
+        <input type="hidden" id="edit-p-id">
+        <label>Marca</label>
+        <input type="text" id="edit-p-marca">
+        <label>Modelo</label>
+        <input type="text" id="edit-p-modelo">
+        <label>Plumín</label>
+        <select id="edit-p-plumin">
+            <option value="EF (Extra Fino)">Plumín EF (Extra Fino)</option>
+            <option value="F (Fino)">Plumín F (Fino)</option>
+            <option value="MF (Medio-Fino)">Plumín MF (Medio-Fino)</option>
+            <option value="M (Medio)">Plumín M (Medio)</option>
+            <option value="B (Grueso)">Plumín B (Grueso)</option>
+            <option value="Stub / Itálico">Plumín Stub / Itálico</option>
+            <option value="Flex">Plumín Flexible</option>
+        </select>
+        <label>Sistema de carga</label>
+        <select id="edit-p-carga">
+            <option value="Cartucho / Convertidor">Sistema: Cartucho / Convertidor</option>
+            <option value="Émbolo integrado">Sistema: Émbolo integrado (Piston)</option>
+            <option value="Vacío (Vacuum)">Sistema: Vacío (Vacuum)</option>
+            <option value="Cuentagotas (Eyedropper)">Sistema: Cuentagotas</option>
+        </select>
+        <label>📍 Ubicación (dónde está guardada)</label>
+        <input type="text" id="edit-p-ubicacion" placeholder="Ej. Estuche piel 1, Caja madera...">
+        <label>Tinta actual (dejar vacío si está limpia)</label>
+        <input type="text" id="edit-p-tinta">
+        <label>Notas libres</label>
+        <textarea id="edit-p-notas" placeholder="Fecha de compra, sensaciones, ajustes..."></textarea>
+        <label class="file-label" style="margin-top:10px;">
+            📷 Cambiar fotografía (opcional)
+            <input type="file" id="edit-p-foto" accept="image/*" style="display:none" onchange="previewLabel(this, 'edit-p-foto-txt')">
+            <span id="edit-p-foto-txt" style="display:block; font-size:0.75rem; color:#5C6672;"></span>
+        </label>
+        <div class="edit-actions">
+            <button type="button" style="background:#5C6672;" onclick="cerrarModal('edit-pluma-modal')">Cancelar</button>
+            <button type="button" onclick="guardarEdicionPluma()">Guardar Cambios</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL EDITAR TINTA -->
+<div id="edit-tinta-modal" class="modal-overlay">
+    <div class="edit-box">
+        <h2>✏️ Editar Tinta</h2>
+        <input type="hidden" id="edit-t-id">
+        <label>Marca</label>
+        <input type="text" id="edit-t-marca">
+        <label>Nombre del color</label>
+        <input type="text" id="edit-t-nombre">
+        <label>📍 Ubicación (dónde está guardada)</label>
+        <input type="text" id="edit-t-ubicacion" placeholder="Ej. Cajón tinteros, Caja muestras...">
+        <label>Propiedades y notas</label>
+        <textarea id="edit-t-notas" placeholder="Sombreado, brillo, flujo..."></textarea>
+        <label class="file-label" style="margin-top:10px;">
+            🎨 Cambiar foto / Swatch (opcional)
+            <input type="file" id="edit-t-foto" accept="image/*" style="display:none" onchange="previewLabel(this, 'edit-t-foto-txt')">
+            <span id="edit-t-foto-txt" style="display:block; font-size:0.75rem; color:#5C6672;"></span>
+        </label>
+        <div class="edit-actions">
+            <button type="button" style="background:#5C6672;" onclick="cerrarModal('edit-tinta-modal')">Cancelar</button>
+            <button type="button" onclick="guardarEdicionTinta()">Guardar Cambios</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL EDITAR DESEO -->
+<div id="edit-deseo-modal" class="modal-overlay">
+    <div class="edit-box">
+        <h2>✏️ Editar Deseo</h2>
+        <input type="hidden" id="edit-d-id">
+        <label>Pluma o tinta deseada</label>
+        <input type="text" id="edit-d-item">
+        <label>Detalles y notas</label>
+        <textarea id="edit-d-notas" placeholder="Edición especial, plumín deseado, motivo..."></textarea>
+        <div class="edit-actions">
+            <button type="button" style="background:#5C6672;" onclick="cerrarModal('edit-deseo-modal')">Cancelar</button>
+            <button type="button" style="background: var(--accent-gold);" onclick="guardarEdicionDeseo()">Guardar Cambios</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const DB_KEY = 'las_plumas_de_eva_db';
+    const BACKUP_KEY = 'las_plumas_de_eva_auto_backup';
+    
+    let rawSaved = localStorage.getItem(DB_KEY) || localStorage.getItem('escritorio_db_v2');
+    let data = rawSaved ? JSON.parse(rawSaved) : { plumas: [], tintas: [], deseos: [] };
+
+    function save() {
+        try {
+            localStorage.setItem(DB_KEY, JSON.stringify(data));
+            render();
+        } catch (e) {
+            alert('Memoria llena. Descarga una copia de seguridad o elimina alguna foto antigua.');
+        }
+    }
+
+    function ejecutarCopiaAutomaticaAlEntrar() {
+        const totalRegistros = (data.plumas?.length || 0) + (data.tintas?.length || 0) + (data.deseos?.length || 0);
+        if (totalRegistros === 0) return;
+
+        try {
+            localStorage.setItem(BACKUP_KEY, JSON.stringify({
+                fecha: new Date().toLocaleString(),
+                datos: data
+            }));
+        } catch (e) {}
+
+        exportarDatos(true);
+        const msgEl = document.getElementById('auto-backup-msg');
+        if (msgEl) {
+            msgEl.innerText = `✓ Copia de seguridad automática realizada (${new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})})`;
+        }
+    }
+
+    function restaurarRespaldoInterno() {
+        const backupRaw = localStorage.getItem(BACKUP_KEY);
+        if (!backupRaw) return alert('Aún no hay ningún respaldo interno guardado.');
+        const backup = JSON.parse(backupRaw);
+        if (confirm(`¿Restaurar el respaldo interno guardado el ${backup.fecha}?`)) {
+            data = backup.datos;
+            save();
+            alert('¡Colección restaurada desde el respaldo interno!');
+        }
+    }
+
+    function switchTab(tab, el) {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        el.classList.add('active');
+        document.getElementById('sec-plumas').style.display = tab === 'plumas' ? 'block' : 'none';
+        document.getElementById('sec-tintas').style.display = tab === 'tintas' ? 'block' : 'none';
+        document.getElementById('sec-deseos').style.display = tab === 'deseos' ? 'block' : 'none';
+    }
+
+    function previewLabel(input, spanId) {
+        document.getElementById(spanId).innerText = (input.files && input.files.length > 0) ? '✓ Imagen seleccionada' : '';
+    }
+
+    function procesarImagen(fileInput) {
+        return new Promise((resolve) => {
+            const file = fileInput.files && fileInput.files[0];
+            if (!file) return resolve(null);
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    const MAX = 500;
+                    let w = img.width, h = img.height;
+                    if (w > h) { if (w > MAX) { h *= MAX / w; w = MAX; } }
+                    else { if (h > MAX) { w *= MAX / h; h = MAX; } }
+                    canvas.width = w; canvas.height = h;
+                    canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+                    resolve(canvas.toDataURL('image/jpeg', 0.7));
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        });
+    }
+
+    async function addPluma() {
+        const marca = document.getElementById('p-marca').value.trim();
+        const modelo = document.getElementById('p-modelo').value.trim();
+        if (!marca || !modelo) return alert('Indica al menos marca y modelo.');
+        
+        const foto = await procesarImagen(document.getElementById('p-foto'));
+        data.plumas.unshift({
+            id: Date.now(),
+            marca,
+            modelo,
+            plumin: document.getElementById('p-plumin').value,
+            carga: document.getElementById('p-carga').value,
+            ubicacion: document.getElementById('p-ubicacion').value.trim(),
+            tinta: document.getElementById('p-tinta').value.trim(),
+            notas: document.getElementById('p-notas').value.trim(),
+            fecha: new Date().toLocaleDateString(),
+            foto
+        });
+        
+        document.getElementById('p-marca').value = '';
+        document.getElementById('p-modelo').value = '';
+        document.getElementById('p-ubicacion').value = '';
+        document.getElementById('p-tinta').value = '';
+        document.getElementById('p-notas').value = '';
+        document.getElementById('p-foto').value = '';
+        document.getElementById('p-foto-txt').innerText = '';
+        save();
+    }
+
+    // EDICIÓN DE PLUMA
+    function abrirEditarPluma(id) {
+        const p = data.plumas.find(x => x.id === id);
+        if (!p) return;
+        document.getElementById('edit-p-id').value = p.id;
+        document.getElementById('edit-p-marca').value = p.marca;
+        document.getElementById('edit-p-modelo').value = p.modelo;
+        document.getElementById('edit-p-plumin').value = p.plumin;
+        document.getElementById('edit-p-carga').value = p.carga || 'Cartucho / Convertidor';
+        document.getElementById('edit-p-ubicacion').value = p.ubicacion || '';
+        document.getElementById('edit-p-tinta').value = p.tinta || '';
+        document.getElementById('edit-p-notas').value = p.notas || '';
+        document.getElementById('edit-p-foto').value = '';
+        document.getElementById('edit-p-foto-txt').innerText = p.foto ? 'Tiene foto guardada (selecciona otra si quieres cambiarla)' : '';
+        document.getElementById('edit-pluma-modal').style.display = 'flex';
+    }
+
+    async function guardarEdicionPluma() {
+        const id = Number(document.getElementById('edit-p-id').value);
+        const p = data.plumas.find(x => x.id === id);
+        if (!p) return;
+
+        const marca = document.getElementById('edit-p-marca').value.trim();
+        const modelo = document.getElementById('edit-p-modelo').value.trim();
+        if (!marca || !modelo) return alert('Marca y modelo son obligatorios.');
+
+        const nuevaTinta = document.getElementById('edit-p-tinta').value.trim();
+        if (nuevaTinta !== p.tinta) {
+            p.fecha = new Date().toLocaleDateString();
+        }
+
+        const nuevaFoto = await procesarImagen(document.getElementById('edit-p-foto'));
+        if (nuevaFoto) p.foto = nuevaFoto;
+
+        p.marca = marca;
+        p.modelo = modelo;
+        p.plumin = document.getElementById('edit-p-plumin').value;
+        p.carga = document.getElementById('edit-p-carga').value;
+        p.ubicacion = document.getElementById('edit-p-ubicacion').value.trim();
+        p.tinta = nuevaTinta;
+        p.notas = document.getElementById('edit-p-notas').value.trim();
+
+        cerrarModal('edit-pluma-modal');
+        save();
+    }
+
+    // TINTAS
+    async function addTinta() {
+        const marca = document.getElementById('t-marca').value.trim();
+        const nombre = document.getElementById('t-nombre').value.trim();
+        if (!marca || !nombre) return alert('Indica marca y nombre del color.');
+
+        const foto = await procesarImagen(document.getElementById('t-foto'));
+        data.tintas.unshift({
+            id: Date.now(),
+            marca,
+            nombre,
+            ubicacion: document.getElementById('t-ubicacion').value.trim(),
+            notas: document.getElementById('t-notas').value.trim(),
+            foto
+        });
+
+        document.getElementById('t-marca').value = '';
+        document.getElementById('t-nombre').value = '';
+        document.getElementById('t-ubicacion').value = '';
+        document.getElementById('t-notas').value = '';
+        document.getElementById('t-foto').value = '';
+        document.getElementById('t-foto-txt').innerText = '';
+        save();
+    }
+
+    function abrirEditarTinta(id) {
+        const t = data.tintas.find(x => x.id === id);
+        if (!t) return;
+        document.getElementById('edit-t-id').value = t.id;
+        document.getElementById('edit-t-marca').value = t.marca;
+        document.getElementById('edit-t-nombre').value = t.nombre;
+        document.getElementById('edit-t-ubicacion').value = t.ubicacion || '';
+        document.getElementById('edit-t-notas').value = t.notas || '';
+        document.getElementById('edit-t-foto').value = '';
+        document.getElementById('edit-t-foto-txt').innerText = t.foto ? 'Tiene swatch guardado (selecciona otro para cambiarlo)' : '';
+        document.getElementById('edit-tinta-modal').style.display = 'flex';
+    }
+
+    async function guardarEdicionTinta() {
+        const id = Number(document.getElementById('edit-t-id').value);
+        const t = data.tintas.find(x => x.id === id);
+        if (!t) return;
+
+        const marca = document.getElementById('edit-t-marca').value.trim();
+        const nombre = document.getElementById('edit-t-nombre').value.trim();
+        if (!marca || !nombre) return alert('Marca y nombre son obligatorios.');
+
+        const nuevaFoto = await procesarImagen(document.getElementById('edit-t-foto'));
+        if (nuevaFoto) t.foto = nuevaFoto;
+
+        t.marca = marca;
+        t.nombre = nombre;
+        t.ubicacion = document.getElementById('edit-t-ubicacion').value.trim();
+        t.notas = document.getElementById('edit-t-notas').value.trim();
+
+        cerrarModal('edit-tinta-modal');
+        save();
+    }
+
+    // DESEOS
+    function addDeseo() {
+        const item = document.getElementById('d-item').value.trim();
+        if (!item) return alert('Escribe qué te gustaría añadir.');
+        data.deseos.unshift({
+            id: Date.now(),
+            item,
+            notas: document.getElementById('d-notas').value.trim()
+        });
+        document.getElementById('d-item').value = '';
+        document.getElementById('d-notas').value = '';
+        save();
+    }
+
+    function abrirEditarDeseo(id) {
+        const d = data.deseos.find(x => x.id === id);
+        if (!d) return;
+        document.getElementById('edit-d-id').value = d.id;
+        document.getElementById('edit-d-item').value = d.item;
+        document.getElementById('edit-d-notas').value = d.notas || '';
+        document.getElementById('edit-deseo-modal').style.display = 'flex';
+    }
+
+    function guardarEdicionDeseo() {
+        const id = Number(document.getElementById('edit-d-id').value);
+        const d = data.deseos.find(x => x.id === id);
+        if (!d) return;
+
+        const item = document.getElementById('edit-d-item').value.trim();
+        if (!item) return alert('El nombre del artículo es obligatorio.');
+
+        d.item = item;
+        d.notas = document.getElementById('edit-d-notas').value.trim();
+
+        cerrarModal('edit-deseo-modal');
+        save();
+    }
+
+    function cerrarModal(modalId) {
+        document.getElementById(modalId).style.display = 'none';
+    }
+
+    function cambiarTinta(id) {
+        const p = data.plumas.find(x => x.id === id);
+        const nueva = prompt(`Tinta actual para ${p.marca} ${p.modelo}\n(Borra el texto y acepta para marcarla como limpia):`, p.tinta);
+        if (nueva !== null) {
+            p.tinta = nueva.trim();
+            p.fecha = new Date().toLocaleDateString();
+            save();
+        }
+    }
+
+    function moverAColeccion(id) {
+        const d = data.deseos.find(x => x.id === id);
+        const partes = d.item.split(' ');
+        const marca = prompt('Confirmar Marca:', partes[0] || '');
+        const modelo = prompt('Confirmar Modelo:', partes.slice(1).join(' ') || '');
+        if (marca && modelo) {
+            data.plumas.unshift({
+                id: Date.now(), marca, modelo, plumin: 'M (Medio)',
+                carga: 'Cartucho / Convertidor', ubicacion: '', tinta: '',
+                notas: d.notas || '', fecha: new Date().toLocaleDateString(), foto: null
+            });
+            data.deseos = data.deseos.filter(x => x.id !== id);
+            save();
+            alert('¡Movida a Mis Plumas!');
+        }
+    }
+
+    function borrar(tipo, id) {
+        if (confirm('¿Eliminar este registro?')) {
+            data[tipo] = data[tipo].filter(x => x.id !== id);
+            save();
+        }
+    }
+
+    function verFoto(src) {
+        document.getElementById('modal-img').src = src;
+        document.getElementById('photo-modal').style.display = 'flex';
+    }
+
+    function escapeHTML(str) {
+        if (!str) return '';
+        return str.replace(/[&<>'"]/g, tag => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+        }[tag]));
+    }
+
+    function render() {
+        const q = document.getElementById('buscador').value.toLowerCase();
+
+        document.getElementById('stat-plumas').innerText = data.plumas.length;
+        document.getElementById('stat-entintadas').innerText = data.plumas.filter(p => p.tinta).length;
+        document.getElementById('stat-tintas').innerText = data.tintas.length;
+
+        const fPlumas = data.plumas.filter(p => `${p.marca} ${p.modelo} ${p.plumin} ${p.ubicacion || ''} ${p.tinta} ${p.notas || ''}`.toLowerCase().includes(q));
+        document.getElementById('lista-plumas').innerHTML = fPlumas.map(p => `
+            <div class="item-card">
+                ${p.foto ? `<img src="${p.foto}" class="item-thumb" onclick="verFoto('${p.foto}')">` : ''}
+                <div class="item-info">
+                    <h3>${escapeHTML(p.marca)} ${escapeHTML(p.modelo)}</h3>
+                    <div class="item-meta">${escapeHTML(p.plumin)} · ${escapeHTML(p.carga || '')}</div>
+                    ${p.ubicacion ? `<div class="item-location">📍 ${escapeHTML(p.ubicacion)}</div>` : ''}
+                    <div>
+                        <span class="badge ${p.tinta ? 'inked' : ''}">
+                            ${p.tinta ? '💧 ' + escapeHTML(p.tinta) + ' (' + escapeHTML(p.fecha) + ')' : '✨ Limpia'}
+                        </span>
+                    </div>
+                    ${p.notas ? `<div class="item-notes">${escapeHTML(p.notas)}</div>` : ''}
+                </div>
+                <div class="actions">
+                    <button class="btn-small" onclick="cambiarTinta(${p.id})">Entintar</button>
+                    <button class="btn-small btn-edit" onclick="abrirEditarPluma(${p.id})">Editar</button>
+                    <button class="btn-small btn-del" onclick="borrar('plumas', ${p.id})">✕</button>
+                </div>
+            </div>
+        `).join('');
+
+        const fTintas = data.tintas.filter(t => `${t.marca} ${t.nombre} ${t.ubicacion || ''} ${t.notas || ''}`.toLowerCase().includes(q));
+        document.getElementById('lista-tintas').innerHTML = fTintas.map(t => `
+            <div class="item-card" style="border-left-color: var(--accent-blue);">
+                ${t.foto ? `<img src="${t.foto}" class="item-thumb" onclick="verFoto('${t.foto}')">` : ''}
+                <div class="item-info">
+                    <h3>${escapeHTML(t.marca)} - ${escapeHTML(t.nombre)}</h3>
+                    ${t.ubicacion ? `<div class="item-location">📍 ${escapeHTML(t.ubicacion)}</div>` : ''}
+                    ${t.notas ? `<div class="item-notes">${escapeHTML(t.notas)}</div>` : '<div class="item-meta">Sin notas</div>'}
+                </div>
+                <div class="actions">
+                    <button class="btn-small btn-edit" onclick="abrirEditarTinta(${t.id})">Editar</button>
+                    <button class="btn-small btn-del" onclick="borrar('tintas', ${t.id})">✕</button>
+                </div>
+            </div>
+        `).join('');
+
+        const fDeseos = data.deseos.filter(d => `${d.item} ${d.notas || ''}`.toLowerCase().includes(q));
+        document.getElementById('lista-deseos').innerHTML = fDeseos.map(d => `
+            <div class="item-card" style="border-left-color: var(--accent-gold);">
+                <div class="item-info">
+                    <h3>${escapeHTML(d.item)}</h3>
+                    ${d.notas ? `<div class="item-notes">${escapeHTML(d.notas)}</div>` : ''}
+                </div>
+                <div class="actions">
+                    <button class="btn-small btn-move" onclick="moverAColeccion(${d.id})">¡La tengo!</button>
+                    <button class="btn-small btn-edit" onclick="abrirEditarDeseo(${d.id})">Editar</button>
+                    <button class="btn-small btn-del" onclick="borrar('deseos', ${d.id})">✕</button>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function exportarDatos(esAutomatica = false) {
+        const blob = new Blob([JSON.stringify(data, null, 2)], {type: "application/json"});
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        const ahora = new Date();
+        const fechaStr = ahora.toISOString().slice(0,10);
+        const horaStr = ahora.toTimeString().slice(0,5).replace(':', '-');
+        a.href = url;
+        a.download = esAutomatica 
+            ? `las_plumas_de_eva_auto_${fechaStr}_${horaStr}.json` 
+            : `las_plumas_de_eva_backup_${fechaStr}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function importarDatos(event) {
+        const file = event.target.files && event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = e => {
+            try {
+                const parsed = JSON.parse(e.target.result);
+                if (parsed.plumas && parsed.tintas) {
+                    data = parsed;
+                    if (!data.deseos) data.deseos = [];
+                    save();
+                    alert('¡Colección restaurada con éxito!');
+                } else throw new Error();
+            } catch { alert('El archivo seleccionado no es válido.'); }
+        };
+        reader.readAsText(file);
+        event.target.value = '';
+    }
+
+    render();
+    window.addEventListener('load', () => {
+        setTimeout(ejecutarCopiaAutomaticaAlEntrar, 400);
+    });
+</script>
+</body>
+</html>
